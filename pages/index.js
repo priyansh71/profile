@@ -2,7 +2,7 @@ import Head from "next/head";
 import Image from "next/image";
 import chandelier from "@/assets/chandelier.jpg";
 import Myself from "@/assets/Myself.json";
-import { Inter } from "@next/font/google";
+import { Inter } from "next/font/google";
 import { Parallax } from "react-parallax";
 import Allen from "@/components/Allen";
 import Imager from "@/components/Imager";

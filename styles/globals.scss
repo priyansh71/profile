@@ -1,3 +1,5 @@
+@use "sass:color";
+
 :root {
    --black: #000;
    --heading-color: #2a0a0a;
@@ -64,7 +66,7 @@ li::selection {
    .username {
       font-family: "Didact Gothic";
       font-size: 55px;
-      color: fade-out(white, 0.15);
+      color: color.adjust(white, $alpha: -0.15);
       position: absolute;
       font-weight: lighter;
       bottom: 28%;
@@ -623,8 +625,8 @@ li::selection {
    }
 
    &:hover {
-      &__arrow,
-      &__content {
+      .container__arrow,
+      .container__content {
          opacity: 1;
          pointer-events: initial;
       }
