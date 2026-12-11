@@ -2,34 +2,34 @@
    "Myself": [
       "Hello there, I am Priyansh Vyas from Bikaner, Rajasthan.",
       "I graduated from BITS Pilani University in 2024 with a Bachelor's degree in Computer Science.",
-      "I am currently working as a Software Engineer at Wayfair, Bengaluru.",
+      "I am currently working as a Software Engineer II at Wayfair, Bengaluru.",
       "I love building stuff. Especially related to the Web.",
       "You can connect with me via LinkedIn or GitHub."
    ],
    "Education": [
-      "BITS Pilani Goa Campus [2020-24]",
-      "Jesus and Mary School, Bikaner [2018-20]",
-      "Delhi Public School, Bikaner [2017-18]",
-      "Bikaner Boys' School [2008-17]",
+      "BITS Pilani Goa Campus, B.E. in Computer Science [2020-24]",
+      "Jesus and Mary School, Bikaner, Higher Secondary [2018-20]",
+      "Delhi Public School, Bikaner, Standard 10 [2017-18]",
+      "Bikaner Boys' School, Standards 1–9 [2008-17]",
       "Dayanand Public School, Bikaner [2005-08]"
    ],
    "TechStack": [
       ["React", "92%"],
-      ["Vanilla JS", "80%"],
+      ["JavaScript", "80%"],
+      ["Java", "68%"],
+      ["Python", "64%"],
       ["Node JS", "74%"],
       ["Flask", "73%"],
       ["Version Control", "70%"],
       ["C++", "69%"],
-      ["Java", "68%"],
-      ["Rust", "67%"],
-      ["CSS and Designing", "66%"],
-      ["Python", "64%"]
+      ["CSS and Designing", "66%"]
    ],
    "Experience": [
-      "Software Engineer I, Wayfair. [July 2024, ongoing]",
+      "Software Engineer II, Wayfair. [April 2026, Present]",
+      "Software Engineer I, Wayfair. [July 2024, March 2026]",
       "SDE Intern, Wayfair. [January 2024, June 2024]",
       "SDE Intern, Publicis Sapient. [May 2023, June 2023]",
-      "SuperteamDAO Contributor. [August 2022, ongoing]",
+      "SuperteamDAO Contributor. [August 2022, December 2024]",
       "AUGSD Software Team Member, BITS Goa. [October 2021, July 2022]",
       "Data Science Intern, National Center for Polar and Ocean Research. [May 2022, July 2022]",
       "Senior Developer at DevSoc, BITS Goa. [November 2021, June 2022]",
@@ -45,13 +45,12 @@
    ],
    "Learning": [
       "Whenever time permits, I like to dive into exploring the working of the Web and the tools that make it work.",
-      "I also try to spend some time improving my fundamental Computer Science skills. Currently, I am focused on Spring and Apache Spark."
+      "I also try to spend some time improving my fundamental Computer Science skills. I’m currently learning Apollo’s GraphQL libraries, Elasticsearch, and how to deploy and serve ML models at production scale. I’m also exploring Spring and Apache Spark."
    ],
    "Achievments": [
       "Won $8500 for our Polygon-based project DeAudit in the BUIDL IT Hackathon and IPFS Grants for continuing to build our product in the domain.",
       "Recieved $6000 for the project NiftyClick from SuperteamDAO through the Solana India Foundation as an Instagrant.",
-      "I achieved an All India Rank of 3277 amongst 200K eligible candidates in JEE Advanced 2020.",
-      "Scored 355/450 in BITSAT-2020.",
+      "Earned an All India Rank of 3,277 among 200,000 eligible candidates in JEE Advanced 2020 and scored 355/450 in BITSAT 2020.",
       "Maintained a CGPA of 9.68 in my freshman year at BITS Pilani Goa Campus which led to getting awarded three consecutive Merit-based scholarships.",
       "Accomplished a Top-2 weekly rank in CryptoHack after almost 50+ hours of cryptographic exploration on RSA, Diffie-Hellman Key exchange and Elliptic Curve Cryptography."
    ],
@@ -62,11 +61,5 @@
       "BugBusting re:Invent Challenge-2021 : AWS.",
       "Instructor for Advanced JavaScript and React : CTE BITS Goa.",
       "Mentor for Probability and Statistics Course : Academic Assistance Program, BITS Goa."
-   ],
-   "Interests": [
-      "I love spending my time watching Football and F1 on weekends, supporting Tottenham Hotspur and Scuderia Ferrari.",
-      "Fanboying over Star Wars, Batman and the Green Arrow.",
-      "Listening to Linkin Park, Jagjit Singh, Ankit Tiwari and Cigarettes After Sex.",
-      "Reading documentation and articles regarding the Web, JavaScript runtimes, frameworks and emerging technologies."
    ]
 }

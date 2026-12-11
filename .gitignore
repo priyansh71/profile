@@ -31,3 +31,6 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# Locally uploaded gallery photos
+/.gallery-uploads/
