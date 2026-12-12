@@ -17,7 +17,7 @@ const contacts = {
    GitHub: "https://github.com/priyansh71",
    LinkedIn: "https://www.linkedin.com/in/priyansh-vyas/",
    Email: "mailto:priyanshvyas710@gmail.com",
-   Résumé: "https://drive.google.com/file/d/1UU7gRnP7LMwGDUP-6fvu2iEMSxMu4_QR/view?usp=sharing",
+   Résumé: "/resume.pdf",
 };
 
 export function ContactLinks() {

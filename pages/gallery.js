@@ -4,10 +4,32 @@ import { blobPrefix, maxPhotoBytes, photoSlug, photoTypes } from "@/lib/gallery-
 import PortfolioLayout from "@/components/PortfolioLayout";
 import styles from "@/styles/Portfolio.module.css";
 
-export default function Gallery({ photos: initialPhotos, canUpload, signInAvailable, directUpload, signInMessage }) {
+export default function Gallery({ photos: initialPhotos, canUpload, signInAvailable, directUpload, presigned, signInMessage }) {
    const [photos, setPhotos] = useState(initialPhotos);
    const [uploading, setUploading] = useState(false);
    const [message, setMessage] = useState("");
+
+   const [resumeMessage, setResumeMessage] = useState("");
+   const [savingResume, setSavingResume] = useState(false);
+
+   async function uploadResume(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const file = new FormData(form).get("resume");
+      if (file.size > 3_000_000) return setResumeMessage("Choose a PDF up to 3 MB.");
+      setSavingResume(true);
+      setResumeMessage("");
+      try {
+         const response = await fetch("/api/resume", { method: "POST", body: file });
+         if (!response.ok) throw new Error(response.status === 403 ? "Sign in again to publish." : "Upload failed. Choose a PDF up to 3 MB and try again.");
+         form.reset();
+         setResumeMessage("Résumé published.");
+      } catch (error) {
+         setResumeMessage(error.message);
+      } finally {
+         setSavingResume(false);
+      }
+   }
 
    async function uploadPhoto(event) {
       event.preventDefault();
@@ -29,9 +51,10 @@ export default function Gallery({ photos: initialPhotos, canUpload, signInAvaila
             const extension = photoTypes[file.type];
             if (!extension) throw new Error("Choose a JPEG, PNG, or WebP photo.");
 
-            const { upload } = await import("@vercel/blob/client");
+            const { upload, uploadPresigned } = await import("@vercel/blob/client");
             const slug = photoSlug(caption);
-            const blob = await upload(`${blobPrefix}${crypto.randomUUID()}--${slug}.${extension}`, file, {
+            const publish = presigned ? uploadPresigned : upload;
+            const blob = await publish(`${blobPrefix}${crypto.randomUUID()}--${slug}.${extension}`, file, {
                access: "public",
                handleUploadUrl: "/api/gallery/blob",
             });
@@ -59,6 +82,10 @@ export default function Gallery({ photos: initialPhotos, canUpload, signInAvaila
          <p className={styles.lead}>Photos I’ve taken.</p>
       </div>
       {signInMessage && <p role="status">{signInMessage}</p>}
+      {!signInAvailable && <details className={styles.upload}>
+         <summary>Owner uploads</summary>
+         <p>Owner sign-in requires GitHub OAuth. On Vercel, connect a public Blob store and configure the Gallery environment variables to enable uploads.</p>
+      </details>}
       {signInAvailable && !canUpload && <div className={styles.upload}>
          <form action="/api/gallery/auth/login" method="get">
             <button type="submit">Owner sign-in with GitHub ↗</button>
@@ -73,6 +100,15 @@ export default function Gallery({ photos: initialPhotos, canUpload, signInAvaila
             <button type="submit" disabled={uploading}>{uploading ? "Uploading…" : "Publish photo"}</button>
          </form>
          <p role="status">{message}</p>
+      </details>}
+      {canUpload && <details className={styles.upload}>
+         <summary>Upload résumé</summary>
+         <form onSubmit={uploadResume}>
+            <label>Résumé PDF (up to 3 MB) <input name="resume" type="file" accept="application/pdf" required /></label>
+            <button disabled={savingResume}>{savingResume ? "Uploading…" : "Publish résumé"}</button>
+         </form>
+         <p role="status">{resumeMessage}</p>
+         <a href="/resume.pdf">View current résumé</a>
       </details>}
       <section className={styles.section} aria-label="Photos">
          {photos.length ? <div className={styles.galleryGrid}>
@@ -90,6 +126,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, signInAvaila
 }
 
 export async function getServerSideProps({ req, res, query }) {
+   const { blobConfigured } = await import("@/lib/blob-config");
    const { getPhotos, uploadsAvailable } = await import("@/lib/gallery");
    const { authConfigured, isGalleryOwner } = await import("@/lib/gallery-auth");
    const signInAvailable = authConfigured() && uploadsAvailable();
@@ -100,7 +137,8 @@ export async function getServerSideProps({ req, res, query }) {
          photos: await getPhotos(),
          signInAvailable,
          canUpload: signInAvailable && isGalleryOwner(req),
-         directUpload: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+         directUpload: blobConfigured(),
+         presigned: Boolean(process.env.BLOB_STORE_ID && process.env.BLOB_WEBHOOK_PUBLIC_KEY),
          signInMessage: query.signin === "denied" ? "Only the Gallery owner can upload photos."
             : query.signin === "failed" ? "GitHub sign-in failed. Try again." : "",
       },

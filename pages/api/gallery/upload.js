@@ -1,3 +1,4 @@
+import { blobConfigured } from "@/lib/blob-config";
 import { detectPhotoType, storePhoto, uploadsAvailable } from "@/lib/gallery";
 import { maxPhotoBytes } from "@/lib/gallery-upload-config";
 import { canPublish } from "@/lib/gallery-auth";
@@ -12,7 +13,7 @@ export default async function upload(req, res) {
       return res.status(405).end();
    }
 
-   if (!uploadsAvailable() || process.env.BLOB_READ_WRITE_TOKEN) {
+   if (!uploadsAvailable() || blobConfigured()) {
       return res.status(503).json({ error: "Local Gallery uploads are unavailable." });
    }
 

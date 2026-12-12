@@ -64,7 +64,7 @@ const Imager = () => {
                <MailOutlineIcon style={style} />
             </a>
             <a
-               href="https://drive.google.com/file/d/1UU7gRnP7LMwGDUP-6fvu2iEMSxMu4_QR/view?usp=sharing"
+               href="/resume.pdf"
                target="_blank"
                rel="noreferrer"
             >
