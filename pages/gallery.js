@@ -10,6 +10,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
    const [message, setMessage] = useState("");
 
    const viewer = useRef(null);
+   const touchStart = useRef(null);
    const [viewing, setViewing] = useState(false);
    const [index, setIndex] = useState(0);
    const selected = photos[index];
@@ -184,9 +185,20 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
                <button disabled={saving} onClick={() => viewer.current.close()} className={styles.galleryReturn}>← Gallery</button>
                <span>{String(index + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}</span>
             </header>
-            <div className={styles.viewerFrame} data-editing={editing}>
+            <div className={styles.viewerFrame} data-editing={editing}
+               onTouchStart={event => { touchStart.current = event.touches.length === 1 ? [event.touches[0].clientX, event.touches[0].clientY] : null; }}
+               onTouchCancel={() => { touchStart.current = null; }}
+               onTouchEnd={event => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  if (!start || editing || event.touches.length) return;
+                  const dx = event.changedTouches[0].clientX - start[0];
+                  const dy = event.changedTouches[0].clientY - start[1];
+                  if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) selectPhoto(index + (dx < 0 ? 1 : -1));
+               }}>
                {viewing && <Image src={selected.src} alt={selected.caption} fill unoptimized />}
             </div>
+            <div className={styles.viewerRail}>
             {!editing && <div className={styles.viewerControls}>
                <span>{selected.caption}</span>
                {canUpload && selected.name && <button className={styles.editTrigger} onClick={() => {
@@ -216,6 +228,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
                </div>
             </form>}
             {feedback && <p role="status">{feedback}</p>}
+            </div>
          </div>}
       </dialog>
    </PortfolioLayout>;

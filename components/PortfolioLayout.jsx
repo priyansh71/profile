@@ -29,6 +29,7 @@ export function ContactLinks() {
 export default function PortfolioLayout({ title, children, className = "" }) {
    const { asPath } = useRouter();
    const current = asPath.split(/[?#]/)[0];
+   const [menuOpen, setMenuOpen] = useState(false);
    const [light, setLight] = useState(false);
    const [query, setQuery] = useState("");
    const search = useRef(null);
@@ -59,15 +60,15 @@ export default function PortfolioLayout({ title, children, className = "" }) {
       <Head><title>{title} · Priyansh Vyas</title></Head>
       <header className={styles.header}>
          <Link className={styles.brand} href="/">
-            <span className={styles.dot} aria-hidden="true" />
             Priyansh Vyas
          </Link>
-         <nav aria-label="Main navigation">
+         <nav id="site-navigation" data-open={menuOpen} aria-label="Main navigation">
             {destinations.map(([href, name]) => (
-               <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{name}</Link>
+               <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={current === href ? "page" : undefined}>{name}</Link>
             ))}
          </nav>
          <div className={styles.actions}>
+         <button type="button" className={styles.menuToggle} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? "Close" : "Menu"}</button>
          <button type="button" onClick={() => search.current.showModal()} aria-label="Search site" title="Search (Ctrl or Cmd + K)">
             <span className={styles.searchIcon} aria-hidden="true" />
          </button>
