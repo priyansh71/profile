@@ -451,6 +451,7 @@
 .galleryImage { position: relative; display: block; aspect-ratio: 1; }
 .galleryImage img { object-fit: cover; }
 .galleryCard figcaption {
+   white-space: pre-wrap;
    position: absolute;
    inset: auto 0 0;
    pointer-events: none;

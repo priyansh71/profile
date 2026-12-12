@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Image from "next/image";
-import { blobPrefix, maxPhotoBytes, photoSlug, photoTypes } from "@/lib/gallery-upload-config";
+import { blobPrefix, maxPhotoBytes, encodedCaption, photoTypes } from "@/lib/gallery-upload-config";
 import PortfolioLayout from "@/components/PortfolioLayout";
 import styles from "@/styles/Portfolio.module.css";
 
@@ -46,22 +46,42 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
       setMessage("");
       try {
          const caption = data.get("caption") || file.name.replace(/\.[^.]+$/, "");
+         let image = file;
+         if (/\.hei[cf]$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type)) {
+            setMessage("Preparing HEIC photo…");
+            const { heicTo } = await import("heic-to");
+            const bitmap = await heicTo({ blob: file, type: "bitmap" });
+            try {
+               const canvas = document.createElement("canvas");
+               let scale = 1;
+               do {
+                  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                  image = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.9));
+                  if (!image) throw new Error("Couldn’t convert this HEIC photo.");
+                  scale *= 0.8;
+               } while (image.size > maxPhotoBytes);
+            } finally {
+               bitmap.close();
+            }
+         }
          let photo;
          if (directUpload) {
-            const extension = photoTypes[file.type];
+            const extension = photoTypes[image.type];
             if (!extension) throw new Error("Choose a JPEG, PNG, or WebP photo.");
 
             const { upload, uploadPresigned } = await import("@vercel/blob/client");
-            const slug = photoSlug(caption);
+            const encoded = encodedCaption(caption);
             const publish = presigned ? uploadPresigned : upload;
-            const blob = await publish(`${blobPrefix}${crypto.randomUUID()}--${slug}.${extension}`, file, {
+            const blob = await publish(`${blobPrefix}${crypto.randomUUID()}--v2_${encoded}.${extension}`, image, {
                access: "public",
                handleUploadUrl: "/api/gallery/blob",
             });
-            photo = { src: blob.url, caption: slug.replace(/-/g, " ") };
+            photo = { src: blob.url, caption };
          } else {
             const query = new URLSearchParams({ caption });
-            const response = await fetch(`/api/gallery/upload?${query}`, { method: "POST", body: file });
+            const response = await fetch(`/api/gallery/upload?${query}`, { method: "POST", body: image });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error);
             photo = result.photo;
@@ -84,9 +104,9 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
       {signInMessage && <p role="status">{signInMessage}</p>}
       {canUpload && <details className={styles.upload}>
          <summary>Upload photo</summary>
-         <p>JPEG, PNG, or WebP, up to 10 MB. Photos appear in the public Gallery.</p>
+         <p>HEIC, JPEG, PNG, or WebP, up to 10 MB. Photos appear in the public Gallery.</p>
          <form onSubmit={uploadPhoto}>
-            <label>Photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required /></label>
+            <label>Photo <input name="photo" type="file" accept=".heic,.heif,image/heic,image/heif,image/jpeg,image/png,image/webp" required /></label>
             <label>Caption <input name="caption" type="text" maxLength={80} /></label>
             <button type="submit" disabled={uploading}>{uploading ? "Uploading…" : "Publish photo"}</button>
          </form>
