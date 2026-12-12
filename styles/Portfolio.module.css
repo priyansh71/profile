@@ -514,3 +514,17 @@
    .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
    .upload { margin-bottom: 1rem; }
 }
+
+button.galleryImage { width: 100%; border: 0; padding: 0; background: transparent; cursor: zoom-in; }
+.photoViewer { width: min(60rem, 94vw); max-height: 94dvh; overflow: auto; border: 1px solid #444; border-radius: 12px; padding: 0; color: #fff; background: #141414; margin: auto; }
+.photoViewer::backdrop { background: rgb(0 0 0 / 86%); }
+.viewerPanel { padding: clamp(.7rem, 2vw, 1.4rem); }
+.viewerPanel header, .viewerControls, .viewerPanel form { display: flex; align-items: center; gap: .7rem; }
+.viewerPanel header { justify-content: space-between; margin-bottom: .6rem; }
+.viewerPanel button { min-height: 44px; background: transparent; color: inherit; border: 1px solid #666; border-radius: 1.5rem; padding: .4rem 1rem; cursor: pointer; }
+.viewerFrame { position: relative; height: min(63dvh, 42rem); background: #090909; }
+.viewerFrame img { object-fit: contain; }
+.viewerControls { padding-block: .7rem; }
+.viewerControls span { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.viewerPanel form { flex-wrap: wrap; }
+.viewerPanel input { max-width: 100%; padding: .5rem; }

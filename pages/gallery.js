@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { blobPrefix, maxPhotoBytes, encodedCaption, photoTypes } from "@/lib/gallery-upload-config";
 import PortfolioLayout from "@/components/PortfolioLayout";
@@ -8,6 +8,41 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
    const [photos, setPhotos] = useState(initialPhotos);
    const [uploading, setUploading] = useState(false);
    const [message, setMessage] = useState("");
+
+   const viewer = useRef(null);
+   const [viewing, setViewing] = useState(false);
+   const [index, setIndex] = useState(0);
+   const selected = photos[index];
+   const [editing, setEditing] = useState(false);
+   const [saving, setSaving] = useState(false);
+   const [feedback, setFeedback] = useState("");
+
+   function selectPhoto(next) {
+      setIndex((next + photos.length) % photos.length);
+      setEditing(false);
+      setFeedback("");
+   }
+
+   async function saveCaption(event) {
+      event.preventDefault();
+      const caption = new FormData(event.currentTarget).get("caption");
+      const name = selected.name;
+      setSaving(true);
+      try {
+         const response = await fetch("/api/gallery/caption", {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, caption }),
+         });
+         if (!response.ok) throw new Error(response.status === 403 ? "Sign in again to edit captions." : "Couldn’t save the caption. Try again.");
+         setPhotos(current => current.map(photo => photo.name === name ? { ...photo, caption } : photo));
+         setEditing(false);
+         setFeedback("Caption saved.");
+      } catch (error) {
+         setFeedback(error.message);
+      } finally {
+         setSaving(false);
+      }
+   }
 
    const [resumeMessage, setResumeMessage] = useState("");
    const [savingResume, setSavingResume] = useState(false);
@@ -78,7 +113,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
                access: "public",
                handleUploadUrl: "/api/gallery/blob",
             });
-            photo = { src: blob.url, caption };
+            photo = { name: blob.pathname.slice(blobPrefix.length), src: blob.url, caption };
          } else {
             const query = new URLSearchParams({ caption });
             const response = await fetch(`/api/gallery/upload?${query}`, { method: "POST", body: image });
@@ -123,16 +158,44 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
       </details>}
       <section className={styles.section} aria-label="Photos">
          {photos.length ? <div className={styles.galleryGrid}>
-            {photos.map(({ src, caption }) => (
+            {photos.map(({ src, caption }, position) => (
                <figure className={styles.galleryCard} key={src}>
-                  <a className={styles.galleryImage} href={src} aria-label={`Open full photo: ${caption}`}>
+                  <button type="button" className={styles.galleryImage} onClick={() => { selectPhoto(position); setViewing(true); viewer.current.showModal(); }} aria-label={`Open full photo: ${caption}`}>
                      <Image src={src} alt={caption} fill unoptimized={src.startsWith("/api/") || src.startsWith("https://")} sizes={photos.length === 1 ? "(max-width: 740px) 92vw, 704px" : "(max-width: 620px) 46vw, (max-width: 1200px) 31vw, 370px"} />
-                  </a>
+                  </button>
                   <figcaption>{caption}</figcaption>
                </figure>
             ))}
          </div> : <p className={styles.note}>No photos yet.</p>}
       </section>
+      <dialog ref={viewer} className={styles.photoViewer} aria-label="Photo viewer" onClose={() => setViewing(false)}
+         onClick={event => { if (event.target === viewer.current && !saving) viewer.current.close(); }}
+         onCancel={event => { if (saving) event.preventDefault(); }}
+         onKeyDown={event => {
+            if (editing || saving) return;
+            if (event.key === "ArrowLeft") selectPhoto(index - 1);
+            if (event.key === "ArrowRight") selectPhoto(index + 1);
+         }}>
+         {selected && <div className={styles.viewerPanel}>
+            <header><span>{index + 1} / {photos.length}</span>
+               <button disabled={saving} onClick={() => viewer.current.close()} aria-label="Close photo viewer">Close ×</button>
+            </header>
+            <div className={styles.viewerFrame}>
+               {viewing && <Image src={selected.src} alt={selected.caption} fill unoptimized />}
+            </div>
+            <div className={styles.viewerControls}>
+               {photos.length > 1 && <button disabled={saving} onClick={() => selectPhoto(index - 1)} aria-label="Previous photo">←</button>}
+               <span>{selected.caption}</span>
+               {photos.length > 1 && <button disabled={saving} onClick={() => selectPhoto(index + 1)} aria-label="Next photo">→</button>}
+            </div>
+            {canUpload && selected.name && (editing ? <form onSubmit={saveCaption}>
+               <label>Caption <input name="caption" autoFocus required maxLength={80} defaultValue={selected.caption} /></label>
+               <button disabled={saving}>Save</button>
+               <button type="button" disabled={saving} onClick={() => setEditing(false)}>Cancel</button>
+            </form> : <button onClick={() => setEditing(true)}>Edit caption</button>)}
+            {feedback && <p role="status">{feedback}</p>}
+         </div>}
+      </dialog>
    </PortfolioLayout>;
 }
 
