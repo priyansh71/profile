@@ -180,19 +180,26 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
             if (event.key === "ArrowRight") selectPhoto(index + 1);
          }}>
          {selected && <div className={styles.viewerPanel}>
-            <header><span>{index + 1} / {photos.length}</span>
-               <button disabled={saving} onClick={() => viewer.current.close()} aria-label="Close photo viewer">×</button>
+            <header>
+               <button disabled={saving} onClick={() => viewer.current.close()} className={styles.galleryReturn}>← Gallery</button>
+               <span>{String(index + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}</span>
             </header>
             <div className={styles.viewerFrame} data-editing={editing}>
                {viewing && <Image src={selected.src} alt={selected.caption} fill unoptimized />}
             </div>
             {!editing && <div className={styles.viewerControls}>
-               {photos.length > 1 && <button disabled={saving} onClick={() => selectPhoto(index - 1)} aria-label="Previous photo">←</button>}
                <span>{selected.caption}</span>
-               {photos.length > 1 && <button disabled={saving} onClick={() => selectPhoto(index + 1)} aria-label="Next photo">→</button>}
                {canUpload && selected.name && <button className={styles.editTrigger} onClick={() => {
                   setDraftCaption(selected.caption); setEditing(true); setFeedback("");
                }}>Edit caption</button>}
+            </div>}
+            {viewing && !editing && photos.length > 1 && <div role="group" aria-label="Choose a photograph" className={styles.filmstrip}>
+               {photos.map((photo, position) => (
+                  <button type="button" key={photo.src} aria-label={`View photo ${position + 1}: ${photo.caption}`}
+                     aria-current={position === index ? "true" : undefined} onClick={() => selectPhoto(position)}>
+                     <Image src={photo.src} alt="" width={66} height={48} unoptimized />
+                  </button>
+               ))}
             </div>}
             {canUpload && selected.name && editing && <form className={styles.captionEditor} onSubmit={saveCaption}>
                <div className={styles.editorHeading}>

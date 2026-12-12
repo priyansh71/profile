@@ -535,7 +535,7 @@ button.galleryImage { width: 100%; border: 0; padding: 0; background: transparen
 .viewerFrame { position: relative; height: min(72dvh, 64rem); background: #090909; }
 .viewerFrame img { object-fit: contain; }
 .viewerControls { padding-block: .7rem; }
-.viewerControls span { text-align: center; font: 400 clamp(1.35rem, 2.3vw, 2rem)/1.15 var(--display-font); flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.viewerControls span { text-align: left; font: 400 clamp(1.35rem, 2.3vw, 2rem)/1.15 var(--display-font); flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
 .viewerPanel form { flex-wrap: wrap; }
 .viewerPanel input { max-width: 100%; padding: .5rem; }
 
@@ -560,3 +560,12 @@ button.galleryImage { width: 100%; border: 0; padding: 0; background: transparen
    .viewerControls { flex-wrap: wrap; }
    .viewerControls .editTrigger { margin-inline: auto; }
 }
+
+.viewerPanel .galleryReturn { border: 0; border-radius: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: .3em; }
+.viewerPanel header span { font: .78rem var(--mono-font, monospace); }
+.filmstrip { display: flex; gap: .6rem; overflow-x: auto; padding: .3rem; }
+.filmstrip button:first-child { margin-inline-start: auto; }
+.filmstrip button:last-child { margin-inline-end: auto; }
+.filmstrip button { flex: none; padding: 3px; border: 1px solid transparent; border-radius: 0; line-height: 0; }
+.filmstrip button[aria-current="true"] { border-color: currentColor; }
+.filmstrip img { width: 66px; height: 48px; object-fit: cover; }
