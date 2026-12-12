@@ -4,7 +4,7 @@ import { blobPrefix, maxPhotoBytes, photoSlug, photoTypes } from "@/lib/gallery-
 import PortfolioLayout from "@/components/PortfolioLayout";
 import styles from "@/styles/Portfolio.module.css";
 
-export default function Gallery({ photos: initialPhotos, canUpload, signInAvailable, directUpload, presigned, signInMessage }) {
+export default function Gallery({ photos: initialPhotos, canUpload, directUpload, presigned, signInMessage }) {
    const [photos, setPhotos] = useState(initialPhotos);
    const [uploading, setUploading] = useState(false);
    const [message, setMessage] = useState("");
@@ -82,15 +82,6 @@ export default function Gallery({ photos: initialPhotos, canUpload, signInAvaila
          <p className={styles.lead}>Photos I’ve taken.</p>
       </div>
       {signInMessage && <p role="status">{signInMessage}</p>}
-      {!signInAvailable && <details className={styles.upload}>
-         <summary>Owner uploads</summary>
-         <p>Owner sign-in requires GitHub OAuth. On Vercel, connect a public Blob store and configure the Gallery environment variables to enable uploads.</p>
-      </details>}
-      {signInAvailable && !canUpload && <div className={styles.upload}>
-         <form action="/api/gallery/auth/login" method="get">
-            <button type="submit">Owner sign-in with GitHub ↗</button>
-         </form>
-      </div>}
       {canUpload && <details className={styles.upload}>
          <summary>Upload photo</summary>
          <p>JPEG, PNG, or WebP, up to 10 MB. Photos appear in the public Gallery.</p>
@@ -135,7 +126,6 @@ export async function getServerSideProps({ req, res, query }) {
    return {
       props: {
          photos: await getPhotos(),
-         signInAvailable,
          canUpload: signInAvailable && isGalleryOwner(req),
          directUpload: blobConfigured(),
          presigned: Boolean(process.env.BLOB_STORE_ID && process.env.BLOB_WEBHOOK_PUBLIC_KEY),
