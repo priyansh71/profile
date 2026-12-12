@@ -14,6 +14,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
    const [index, setIndex] = useState(0);
    const selected = photos[index];
    const [editing, setEditing] = useState(false);
+   const [draftCaption, setDraftCaption] = useState("");
    const [saving, setSaving] = useState(false);
    const [feedback, setFeedback] = useState("");
 
@@ -131,11 +132,22 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
       }
    }
    return <PortfolioLayout title="Gallery">
-      <div className={styles.pageIntro}>
-         <p className={styles.eyebrow}>Photography</p>
+      <div className={styles.galleryHeading}>
          <h1>Gallery</h1>
-         <p className={styles.lead}>Photos I’ve taken.</p>
+         <span>{photos.length} {photos.length === 1 ? "photograph" : "photographs"}</span>
       </div>
+      <section className={styles.photoCollection} aria-label="Photos">
+         {photos.length ? <div className={styles.galleryGrid}>
+            {photos.map(({ src, caption }, position) => (
+               <figure className={styles.galleryCard} key={src}>
+                  <button type="button" className={styles.galleryImage} onClick={() => { selectPhoto(position); setViewing(true); viewer.current.showModal(); }} aria-label={`Open full photo: ${caption}`}>
+                     <Image src={src} alt={caption} fill unoptimized={src.startsWith("/api/") || src.startsWith("https://")} sizes={position === 0 ? "(max-width: 700px) 94vw, 800px" : "(max-width: 700px) 46vw, 350px"} />
+                  </button>
+                  <figcaption>{caption}{position === 0 && <button type="button" onClick={() => { selectPhoto(0); setViewing(true); viewer.current.showModal(); }}>View photograph ↗</button>}</figcaption>
+               </figure>
+            ))}
+         </div> : <p className={styles.note}>No photos yet.</p>}
+      </section>
       {signInMessage && <p role="status">{signInMessage}</p>}
       {canUpload && <details className={styles.upload}>
          <summary>Upload photo</summary>
@@ -156,21 +168,12 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
          <p role="status">{resumeMessage}</p>
          <a href="/resume.pdf">View current résumé</a>
       </details>}
-      <section className={styles.section} aria-label="Photos">
-         {photos.length ? <div className={styles.galleryGrid}>
-            {photos.map(({ src, caption }, position) => (
-               <figure className={styles.galleryCard} key={src}>
-                  <button type="button" className={styles.galleryImage} onClick={() => { selectPhoto(position); setViewing(true); viewer.current.showModal(); }} aria-label={`Open full photo: ${caption}`}>
-                     <Image src={src} alt={caption} fill unoptimized={src.startsWith("/api/") || src.startsWith("https://")} sizes={photos.length === 1 ? "(max-width: 740px) 92vw, 704px" : "(max-width: 620px) 46vw, (max-width: 1200px) 31vw, 370px"} />
-                  </button>
-                  <figcaption>{caption}</figcaption>
-               </figure>
-            ))}
-         </div> : <p className={styles.note}>No photos yet.</p>}
-      </section>
       <dialog ref={viewer} className={styles.photoViewer} aria-label="Photo viewer" onClose={() => setViewing(false)}
          onClick={event => { if (event.target === viewer.current && !saving) viewer.current.close(); }}
-         onCancel={event => { if (saving) event.preventDefault(); }}
+         onCancel={event => {
+            if (saving || editing) event.preventDefault();
+            if (editing && !saving) { setEditing(false); setFeedback(""); }
+         }}
          onKeyDown={event => {
             if (editing || saving) return;
             if (event.key === "ArrowLeft") selectPhoto(index - 1);
@@ -178,21 +181,33 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
          }}>
          {selected && <div className={styles.viewerPanel}>
             <header><span>{index + 1} / {photos.length}</span>
-               <button disabled={saving} onClick={() => viewer.current.close()} aria-label="Close photo viewer">Close ×</button>
+               <button disabled={saving} onClick={() => viewer.current.close()} aria-label="Close photo viewer">×</button>
             </header>
-            <div className={styles.viewerFrame}>
+            <div className={styles.viewerFrame} data-editing={editing}>
                {viewing && <Image src={selected.src} alt={selected.caption} fill unoptimized />}
             </div>
-            <div className={styles.viewerControls}>
+            {!editing && <div className={styles.viewerControls}>
                {photos.length > 1 && <button disabled={saving} onClick={() => selectPhoto(index - 1)} aria-label="Previous photo">←</button>}
                <span>{selected.caption}</span>
                {photos.length > 1 && <button disabled={saving} onClick={() => selectPhoto(index + 1)} aria-label="Next photo">→</button>}
-            </div>
-            {canUpload && selected.name && (editing ? <form onSubmit={saveCaption}>
-               <label>Caption <input name="caption" autoFocus required maxLength={80} defaultValue={selected.caption} /></label>
-               <button disabled={saving}>Save</button>
-               <button type="button" disabled={saving} onClick={() => setEditing(false)}>Cancel</button>
-            </form> : <button onClick={() => setEditing(true)}>Edit caption</button>)}
+               {canUpload && selected.name && <button className={styles.editTrigger} onClick={() => {
+                  setDraftCaption(selected.caption); setEditing(true); setFeedback("");
+               }}>Edit caption</button>}
+            </div>}
+            {canUpload && selected.name && editing && <form className={styles.captionEditor} onSubmit={saveCaption}>
+               <div className={styles.editorHeading}>
+                  <label htmlFor="photo-caption">Edit caption</label>
+                  <span>{draftCaption.length} / 80</span>
+               </div>
+               <textarea id="photo-caption" name="caption" autoFocus required maxLength={80}
+                  rows={2} value={draftCaption} disabled={saving} onChange={event => setDraftCaption(event.target.value)} />
+               <div className={styles.editorActions}>
+                  <button type="button" disabled={saving} onClick={() => { setEditing(false); setFeedback(""); }}>Cancel</button>
+                  <button type="submit" disabled={saving || !draftCaption || draftCaption === selected.caption}>
+                     {saving ? "Saving…" : "Save caption"}
+                  </button>
+               </div>
+            </form>}
             {feedback && <p role="status">{feedback}</p>}
          </div>}
       </dialog>

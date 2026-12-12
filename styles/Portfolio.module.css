@@ -440,26 +440,36 @@
    .header nav { grid-column: 1 / -1; grid-row: 2; }
 }
 
-.galleryGrid {
-   display: grid;
-   grid-template-columns: repeat(3, minmax(0, 1fr));
-   gap: .4rem;
+.galleryHeading {
+   display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+   padding-block: clamp(2rem, 5vw, 4rem) 1rem; border-bottom: 1px solid var(--line);
 }
-.galleryCard { position: relative; margin: 0; min-width: 0; }
-.galleryCard:only-child { grid-column: 1 / -1; width: min(100%, 44rem); justify-self: center; }
-.galleryCard:only-child .galleryImage { aspect-ratio: 4 / 3; }
-.galleryImage { position: relative; display: block; aspect-ratio: 1; }
+.galleryHeading h1 { font: 400 clamp(4rem, 9vw, 8rem)/.95 var(--display-font); letter-spacing: -.045em; margin: 0; }
+.galleryHeading span { font: .8rem var(--mono-font, monospace); color: var(--muted); }
+.photoCollection { padding-block: 1.25rem clamp(2rem, 6vw, 5rem); }
+.galleryGrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2rem 1rem; }
+.galleryCard { margin: 0; min-width: 0; }
+.galleryImage { position: relative; display: block; aspect-ratio: 4/3; overflow: hidden; }
 .galleryImage img { object-fit: cover; }
-.galleryCard figcaption {
-   white-space: pre-wrap;
-   position: absolute;
-   inset: auto 0 0;
-   pointer-events: none;
-   padding: 2.5rem .85rem .7rem;
-   background: linear-gradient(transparent, rgba(0, 0, 0, .82));
-   color: white;
-   font-size: .92rem;
-   overflow-wrap: anywhere;
+.galleryCard figcaption { white-space: pre-wrap; overflow-wrap: anywhere; padding-block: .65rem; }
+.galleryCard:first-child {
+   grid-column: 1/-1; display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+   background: var(--surface); align-items: stretch;
+}
+.galleryCard:first-child .galleryImage { aspect-ratio: 3/2; }
+.galleryCard:first-child figcaption {
+   align-self: end; padding: clamp(1.3rem, 3vw, 3rem);
+   font: 400 clamp(2rem, 3.4vw, 3.6rem)/1.07 var(--display-font);
+}
+.galleryCard figcaption button {
+   display: block; margin-top: 1.4rem; padding: .6rem 0; color: inherit; background: transparent;
+   border: 0; border-bottom: 1px solid var(--line); font: .8rem var(--mono-font, monospace); cursor: pointer;
+}
+@media (max-width: 700px) {
+   .galleryGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem .6rem; }
+   .galleryCard:first-child { display: block; }
+   .galleryCard:first-child figcaption { padding: 1rem; }
+   .galleryCard figcaption button { margin-top: .55rem; }
 }
 
 .upload {
@@ -511,20 +521,42 @@
    .projectDescription, .projectLinks { grid-column: 1 / -1; }
    .projectLinks a { padding-block: .3rem; }
 
-   .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+
    .upload { margin-bottom: 1rem; }
 }
 
 button.galleryImage { width: 100%; border: 0; padding: 0; background: transparent; cursor: zoom-in; }
-.photoViewer { width: min(60rem, 94vw); max-height: 94dvh; overflow: auto; border: 1px solid #444; border-radius: 12px; padding: 0; color: #fff; background: #141414; margin: auto; }
+.photoViewer { width: min(90rem, 98vw); max-height: 98dvh; overflow: auto; border: 1px solid #444; border-radius: 12px; padding: 0; color: #fff; background: #141414; margin: auto; }
 .photoViewer::backdrop { background: rgb(0 0 0 / 86%); }
 .viewerPanel { padding: clamp(.7rem, 2vw, 1.4rem); }
 .viewerPanel header, .viewerControls, .viewerPanel form { display: flex; align-items: center; gap: .7rem; }
 .viewerPanel header { justify-content: space-between; margin-bottom: .6rem; }
 .viewerPanel button { min-height: 44px; background: transparent; color: inherit; border: 1px solid #666; border-radius: 1.5rem; padding: .4rem 1rem; cursor: pointer; }
-.viewerFrame { position: relative; height: min(63dvh, 42rem); background: #090909; }
+.viewerFrame { position: relative; height: min(72dvh, 64rem); background: #090909; }
 .viewerFrame img { object-fit: contain; }
 .viewerControls { padding-block: .7rem; }
-.viewerControls span { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.viewerControls span { text-align: center; font: 400 clamp(1.35rem, 2.3vw, 2rem)/1.15 var(--display-font); flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
 .viewerPanel form { flex-wrap: wrap; }
 .viewerPanel input { max-width: 100%; padding: .5rem; }
+
+.viewerFrame[data-editing="true"] { height: min(43dvh, 32rem); }
+.viewerPanel .captionEditor {
+   display: grid; gap: .75rem; width: min(100%, 44rem);
+   margin: 1rem auto .3rem; padding-inline: .25rem; box-sizing: border-box;
+}
+.editorHeading, .editorActions { display: flex; align-items: center; gap: .75rem; }
+.editorHeading { justify-content: space-between; }
+.editorHeading label { font: 400 1.65rem/1.1 var(--display-font); }
+.editorHeading span { color: #bdbdb8; font: .75rem monospace; }
+.captionEditor textarea {
+   box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #777;
+   border-radius: .5rem; padding: .8rem 1rem; background: #222; color: white; font: inherit;
+}
+.captionEditor textarea:focus-visible { outline: 2px solid #d9e8bf; outline-offset: 2px; }
+.editorActions { justify-content: flex-end; }
+.editorActions button[type="submit"] { background: #e5eddc; color: #192217; border-color: transparent; }
+.editorActions button:disabled { opacity: .55; }
+@media (max-width: 620px) {
+   .viewerControls { flex-wrap: wrap; }
+   .viewerControls .editTrigger { margin-inline: auto; }
+}
