@@ -90,7 +90,7 @@ export default function PortfolioLayout({ title, children, className = "" }) {
       </dialog>
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>
-         <a href="#top">Back to top ↑</a>
+         <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </footer>
    </div>;
 }

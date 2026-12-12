@@ -96,7 +96,7 @@
    align-items: center;
 }
 
-.home .footer { padding-block: .5rem; }
+
 
 @media (min-width: 621px) {
    .home .portrait { max-width: min(24rem, 43vh); }
@@ -225,12 +225,21 @@
 
 .footer {
    display: flex;
-   flex-wrap: wrap;
-   justify-content: space-between;
-   gap: 1rem;
+   justify-content: flex-end;
    border-top: 1px solid var(--line);
-   padding-block: 1.5rem;
+   padding-block: clamp(1rem, 3vw, 2.25rem);
 }
+.footer a {
+   display: inline-flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 2rem;
+   min-height: 44px;
+   padding-inline: 1.25rem;
+   border: 1px solid var(--line);
+   border-radius: 999px;
+}
+.footer a:hover { background: var(--surface); }
 
 @media (max-width: 620px) {
    .header nav { order: 1; width: 100%; padding-bottom: .35rem; }
@@ -433,19 +442,24 @@
 
 .galleryGrid {
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
-   gap: 1.25rem;
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: .4rem;
 }
-.galleryCard {
-   max-width: 30rem;
-   border: 1px solid var(--line);
-   border-radius: .75rem;
-   background: var(--surface);
-   overflow: hidden;
-}
-.galleryImage { position: relative; display: block; aspect-ratio: 4 / 3; }
+.galleryCard { position: relative; margin: 0; min-width: 0; }
+.galleryCard:only-child { grid-column: 1 / -1; width: min(100%, 44rem); justify-self: center; }
+.galleryCard:only-child .galleryImage { aspect-ratio: 4 / 3; }
+.galleryImage { position: relative; display: block; aspect-ratio: 1; }
 .galleryImage img { object-fit: cover; }
-.galleryCard figcaption { padding: .65rem .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.galleryCard figcaption {
+   position: absolute;
+   inset: auto 0 0;
+   pointer-events: none;
+   padding: 2.5rem .85rem .7rem;
+   background: linear-gradient(transparent, rgba(0, 0, 0, .82));
+   color: white;
+   font-size: .92rem;
+   overflow-wrap: anywhere;
+}
 
 .upload {
    max-width: 30rem;
@@ -496,7 +510,6 @@
    .projectDescription, .projectLinks { grid-column: 1 / -1; }
    .projectLinks a { padding-block: .3rem; }
 
-   .galleryGrid { gap: .85rem; }
-   .galleryCard { max-width: none; }
+   .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
    .upload { margin-bottom: 1rem; }
 }

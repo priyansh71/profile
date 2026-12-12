@@ -115,7 +115,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, signInAvaila
             {photos.map(({ src, caption }) => (
                <figure className={styles.galleryCard} key={src}>
                   <a className={styles.galleryImage} href={src} aria-label={`Open full photo: ${caption}`}>
-                     <Image src={src} alt={caption} fill unoptimized={src.startsWith("/api/") || src.startsWith("https://")} sizes="(max-width: 620px) 88vw, (max-width: 950px) 44vw, 350px" />
+                     <Image src={src} alt={caption} fill unoptimized={src.startsWith("/api/") || src.startsWith("https://")} sizes={photos.length === 1 ? "(max-width: 740px) 92vw, 704px" : "(max-width: 620px) 46vw, (max-width: 1200px) 31vw, 370px"} />
                   </a>
                   <figcaption>{caption}</figcaption>
                </figure>
