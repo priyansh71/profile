@@ -134,7 +134,7 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
    }
    return <PortfolioLayout title="Gallery">
       <div className={styles.galleryHeading}>
-         <h1>Gallery</h1>
+         <div><h1>Gallery</h1><p className={styles.galleryCredit}>A collection of photos I’ve taken.</p></div>
          <span>{photos.length} {photos.length === 1 ? "photograph" : "photographs"}</span>
       </div>
       <section className={styles.photoCollection} aria-label="Photos">
@@ -182,7 +182,12 @@ export default function Gallery({ photos: initialPhotos, canUpload, directUpload
          }}>
          {selected && <div className={styles.viewerPanel}>
             <header>
-               <button disabled={saving} onClick={() => viewer.current.close()} className={styles.galleryReturn}>← Gallery</button>
+               <button disabled={saving} onClick={() => viewer.current.close()} className={styles.galleryReturn} aria-label="Return to all photos">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                     <path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z" />
+                  </svg>
+                  All photos
+               </button>
                <span>{String(index + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}</span>
             </header>
             <div className={styles.viewerFrame} data-editing={editing}

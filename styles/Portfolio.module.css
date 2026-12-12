@@ -435,6 +435,7 @@
    padding-block: clamp(2rem, 5vw, 4rem) 1rem; border-bottom: 1px solid var(--line);
 }
 .galleryHeading h1 { font: 400 clamp(4rem, 9vw, 8rem)/.95 var(--display-font); letter-spacing: -.045em; margin: 0; }
+.galleryCredit { margin: .75rem 0 0; color: var(--muted); font: 1rem/1.5 var(--body-font); }
 .galleryHeading span { font: .8rem var(--mono-font, monospace); color: var(--muted); }
 .photoCollection { padding-block: 1.25rem clamp(2rem, 6vw, 5rem); }
 .galleryGrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2rem 1rem; }
@@ -551,7 +552,8 @@ button.galleryImage { width: 100%; border: 0; padding: 0; background: transparen
    .viewerControls .editTrigger { margin-inline: auto; }
 }
 
-.viewerPanel .galleryReturn { border: 0; border-radius: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: .3em; }
+.viewerPanel .galleryReturn { display: inline-flex; align-items: center; gap: .65rem; border: 0; border-radius: .45rem; background: #272d28; padding-inline: .9rem; font: 500 .9rem var(--body-font); }
+.viewerPanel .galleryReturn:hover { background: #343c35; }
 .viewerPanel header span { font: .78rem var(--mono-font, monospace); }
 .filmstrip { display: flex; gap: .6rem; overflow-x: auto; padding: .3rem; }
 .filmstrip button:first-child { margin-inline-start: auto; }
@@ -569,7 +571,7 @@ button.galleryImage { width: 100%; border: 0; padding: 0; background: transparen
    grid-template: "bar bar" auto "image rail" minmax(0,1fr) / minmax(0,1fr) minmax(16rem,22vw);
    gap: 1rem clamp(1.25rem,3vw,3rem); padding: 1rem clamp(1rem,3vw,3rem) 2rem;
 }
-.viewerPanel header { grid-area: bar; border-bottom: 1px solid #42473f; padding-bottom: .5rem; }
+.viewerPanel header { grid-area: bar; padding-bottom: .5rem; }
 .viewerFrame, .viewerFrame[data-editing="true"] { grid-area: image; align-self: center; height: calc(100dvh - 8rem); background: transparent; touch-action: pan-y pinch-zoom; }
 .viewerRail { grid-area: rail; align-self: center; min-width: 0; }
 .viewerControls { align-items: start; flex-direction: column; }
